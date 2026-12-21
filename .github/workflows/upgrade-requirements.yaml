@@ -27,6 +27,11 @@ jobs:
       - name: upgrade base dev-requirements
         run: uv pip compile --upgrade --no-annotate requirements-dev.in -o requirements-dev.txt
 
+      # requirements-dev.in is constrained by requirements.txt (-c), so both
+      # must resolve together. Fail here instead of opening a broken PR.
+      - name: check requirements can be installed together
+        run: uv pip compile requirements.txt requirements-dev.txt -o /dev/null
+
       - name: create PR
         uses: peter-evans/create-pull-request@v6
         with:
